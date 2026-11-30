@@ -1,0 +1,18 @@
+# chapr 0.1.0
+
+- Public-user setup no longer assumes a source checkout or maintainer renv
+  environment. An installed demo runs the annotated workflow from any directory.
+- Expanded package reference with getting-started, data-format, and
+  troubleshooting guides; explicit return schemas, annotation rules, sequence
+  padding behavior, and reproducibility guidance.
+- Help pages include synthetic preparation, annotation, and prediction workflows,
+  checkpoint installation examples, and NHANES download examples.
+- Model installation uses the published CHAP2R checkpoint release by default;
+  no download URL configuration is required.
+- General acceleration preparation for tabular, CSV, ActiGraph, and NHANES inputs.
+- NHANES archive download and preparation with reusable manifests.
+- Fixed 10 Hz / 10-second preprocessing, sleep/non-wear logs, valid dates, and
+  independent reference intervals.
+- Hip all-adults and corrected SOL wrist CNN-BiLSTM inference only.
+- Versioned checkpoints, checksum verification, offline cache installation,
+  recording-gap segmentation, and cross-day sequence carry.

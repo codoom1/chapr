@@ -1,0 +1,13 @@
+^renv$
+^renv\.lock$
+^\.Rprofile$
+^CONTRIBUTING\.md$
+^model-assets$
+^tools$
+^.*\.Rcheck$
+^.*\.tar\.gz$
+^\.gitignore$
+^data$
+^dist$
+^.*\.Rproj$
+^\.Rproj\.user$

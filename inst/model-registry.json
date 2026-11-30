@@ -1,0 +1,22 @@
+[
+  {
+    "placement": "hip",
+    "model": "CHAP_ALL_ADULTS",
+    "version": "1.0.0",
+    "filename": "CHAP_ALL_ADULTS.rds",
+    "sha256": "44f01e318123bfd7129ee81086c3cb42472437cb89dd873aa36b0abb70e73513",
+    "sequence_windows": 42,
+    "input_frequency": 10,
+    "window_seconds": 10
+  },
+  {
+    "placement": "wrist",
+    "model": "CHAP2_SOL_WRIST_FT",
+    "version": "1.0.0",
+    "filename": "CHAP2_SOL_WRIST_FT.rds",
+    "sha256": "659a59468dbcfd9514564c5a592ba3633d9cc8eb78e5ff7fd804217f0ef98d31",
+    "sequence_windows": 42,
+    "input_frequency": 10,
+    "window_seconds": 10
+  }
+]

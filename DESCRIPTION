@@ -1,0 +1,15 @@
+Package: chapr
+Type: Package
+Title: Accelerometer Preparation and CHAP Posture Prediction
+Version: 0.1.0
+Authors@R: c(person("Christopher", "Odoom", role = c("aut", "cre"),
+    email = "odoomchristopher22@gmail.com"), person("DeepPostures Team", role = "ctb"))
+Description: Downloads NHANES accelerometer recordings, prepares triaxial
+    acceleration from tabular and supported device exports, and runs CHAP
+    CNN-BiLSTM posture prediction. Supports the CHAP all-adults hip checkpoint
+    and the corrected SOL fine-tuned wrist checkpoint, with explicit handling
+    of sleep, non-wear, recording gaps, and reference annotations.
+License: Apache License (== 2.0)
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: torch, abind, jsonlite, digest, utils, stats

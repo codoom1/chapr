@@ -1,0 +1,12 @@
+*.Rcheck/
+*.tar.gz
+.Rhistory
+.RData
+data/
+dist/
+.DS_Store
+.Rproj.user/
+model-assets/
+renv/library/
+renv/staging/
+renv/local/
