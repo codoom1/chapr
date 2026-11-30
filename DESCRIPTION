@@ -10,6 +10,8 @@ Description: Downloads NHANES accelerometer recordings, prepares triaxial
     and the corrected SOL fine-tuned wrist checkpoint, with explicit handling
     of sleep, non-wear, recording gaps, and reference annotations.
 License: Apache License (== 2.0)
+URL: https://github.com/codoom1/chapr
+BugReports: https://github.com/codoom1/chapr/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: torch, abind, jsonlite, digest, utils, stats

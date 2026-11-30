@@ -54,9 +54,10 @@ The package source archive and model release are separate artifacts. The built
 repository. Keep the archive in `dist/` synchronized with the checked source.
 
 The package repository is `codoom1/chapr`; `codoom1/CHAP2R` hosts checkpoints.
-Before documenting a GitHub package installation command, commit and push the
-complete package source, including `DESCRIPTION`, `NAMESPACE`, `R/`, `man/`,
-`inst/`, and `demo/`, and verify installation from `codoom1/chapr`. Alternatively,
+Public installation uses `remotes::install_github("codoom1/chapr")`. Keep the
+complete source, including `DESCRIPTION`, `NAMESPACE`, `R/`, `man/`, `inst/`, and
+`demo/`, available in this repository. Verify unauthenticated installation after
+changes to the repository layout or visibility. Alternatively,
 publish the checked package archive as a downloadable release asset and document
 its exact URL. Do not advertise CRAN availability or a package release URL until
 it exists and has been verified.

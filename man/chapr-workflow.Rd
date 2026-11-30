@@ -4,20 +4,34 @@
 \description{A complete workflow from raw triaxial acceleration to daily posture
 predictions. Start here when using chapr for the first time.}
 \section{Installation and one-time setup}{
-Run R commands in an R console. Install the package from a distributed
-\file{chapr_<version>.tar.gz} archive, using
-\code{install.packages(file.choose(), repos = NULL, type = "source")} to select
-the downloaded file. Install dependencies first with
-\code{install.packages(c("torch", "abind", "jsonlite", "digest"))}.
-No source checkout, prescribed working directory, or renv environment is required.
+Run R commands in an R console. Install \code{remotes} with
+\code{install.packages("remotes")}, then install the package with
+\code{remotes::install_github("codoom1/chapr")}. Required R dependencies are
+installed as needed. The public package source is at
+\url{https://github.com/codoom1/chapr}. No prescribed working directory or renv
+environment is required.
 
-Prediction needs three components: the R package, the torch computation runtime,
-and the model checkpoints. Install the runtime with \code{torch::install_torch()},
-then restart R if prompted. Install checkpoints with
-\code{chapr::install_chap_models()}; no URL options are required. Each file is
-checked against the package's SHA-256 registry. Already cached files are verified
-and reused without download progress. Preparation and preprocessing do not need
-the torch computation runtime or model weights.
+Alternatively, install a supplied \file{chapr_<version>.tar.gz} archive with
+\code{install.packages(file.choose(), repos = NULL, type = "source")} after
+installing \code{torch}, \code{abind}, \code{jsonlite}, and \code{digest}.
+
+Load \code{library(chapr)} after installation. In an interactive R session,
+torch can offer to install its computation runtime when first loaded; accept
+the setup prompt. Prediction downloads the required model checkpoint if it is
+not already installed. Initial runtime setup and checkpoint downloads require
+internet access.
+
+For a noninteractive session, or when automatic runtime setup is unavailable,
+run \code{torch::install_torch()} explicitly and restart R if prompted. The
+\code{TORCH_INSTALL=1} environment setting can also enable torch's automatic
+runtime setup in noninteractive processes when set before torch is loaded.
+See \code{\link{chapr-troubleshooting}} for installation failures.
+
+Checkpoints can optionally be installed in advance with
+\code{chapr::install_chap_models()}. Cached files are verified and reused.
+Preparation and preprocessing do not need runtime or model installation;
+torch's interactive setup can be disabled with \code{TORCH_INSTALL=0} before
+loading the package when only those stages are needed.
 }
 \section{Installed demonstration}{
 After setup, run \code{demo("chapr", package = "chapr", ask = FALSE)} from any

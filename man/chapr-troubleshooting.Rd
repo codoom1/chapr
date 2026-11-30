@@ -11,8 +11,9 @@ terminal, use \code{Rscript -e 'chapr::install_chap_models()'}. Press Ctrl+C
 first to leave an unfinished shell command.}
 \item{Could not find function}{Load \code{library(chapr)}, or use the explicit
 namespace, for example \code{chapr::install_chap_models()}.}
-\item{There is no package called chapr}{Install a distributed chapr source archive into the R
-library used by the current session with
+\item{There is no package called chapr}{Install chapr into the current session's library using
+\code{remotes::install_github("codoom1/chapr")} after installing \code{remotes}.
+Alternatively, install a distributed source archive with
 \code{install.packages(file.choose(), repos = NULL, type = "source")}. Select
 the downloaded \file{chapr_<version>.tar.gz}, not a checkpoint file. A \code{renv} project
 uses its own library; installation elsewhere does not necessarily make a package
