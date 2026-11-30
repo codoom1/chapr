@@ -25,8 +25,14 @@ prepare_accelerometer <- function(input, output_dir = "data/processed", subject_
     paths <- "<data.frame>"
   } else {
     if (!is.character(input) || !length(input)) stop("input must be a data frame, file paths, or a directory.", call. = FALSE)
-    if (length(input) == 1L && dir.exists(input)) {
+    directory_input <- length(input) == 1L && dir.exists(input)
+    if (directory_input) {
       input <- sort(list.files(input, pattern = "\\.csv(\\.gz)?$", full.names = TRUE, recursive = TRUE, ignore.case = TRUE))
+    }
+    sensor_files <- grepl("\\.sensor\\.csv(\\.gz)?$", basename(input), ignore.case = TRUE)
+    if (format == "nhanes" || (directory_input && format == "auto" && any(sensor_files))) {
+      input <- input[sensor_files]
+      if (!length(input)) stop("No NHANES sensor CSV files found.", call. = FALSE)
     }
     if (!length(input) || any(!file.exists(input))) stop("No input CSV files found.", call. = FALSE)
     paths <- vapply(input, absolute_path, character(1), USE.NAMES = FALSE)
@@ -44,10 +50,10 @@ prepare_accelerometer <- function(input, output_dir = "data/processed", subject_
       df <- item
       kind <- "csv"
     } else {
-      con <- if (grepl("\\.gz$", item)) gzfile(item, "rt") else file(item, "rt")
+      con <- if (grepl("\\.gz$", item, ignore.case = TRUE)) gzfile(item, "rt") else file(item, "rt")
       first <- readLines(con, n = 11L, warn = FALSE)
       close(con)
-      if (kind == "auto") kind <- if (grepl("Data File Created By ActiGraph", first[1], fixed = TRUE)) "actigraph" else if (grepl("\\.sensor\\.csv", item)) "nhanes" else "csv"
+      if (kind == "auto") kind <- if (grepl("Data File Created By ActiGraph", first[1], fixed = TRUE)) "actigraph" else if (grepl("\\.sensor\\.csv(\\.gz)?$", basename(item), ignore.case = TRUE)) "nhanes" else "csv"
       if (kind == "actigraph") {
         if (length(first) != 11L) stop("Expected an 11-line ActiGraph header.", call. = FALSE)
         date <- sub("^Start Date[[:space:]]+", "", first[4])

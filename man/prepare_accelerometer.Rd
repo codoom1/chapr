@@ -44,6 +44,10 @@ The function writes files as a side effect.}
 \details{Tabular timestamps must increase strictly. Duplicate or overlapping
 samples fail validation. Other sampling rates must be resampled upstream.
 For NHANES, filenames supply start times; samples within each piece are regular.
+The NHANES adapter selects only \file{*.sensor.csv} and
+\file{*.sensor.csv.gz} files, ignoring companion logs. Automatic directory
+discovery also selects only sensor files when they are present. An explicit
+NHANES input with no sensor files raises an error.
 Prepared data are grouped by local calendar day. Acceleration remains at the
 raw frequency at this stage; downsampling happens in \code{preprocess_chap()}.
 Multiple files for one subject are ordered by timestamp before daily output.

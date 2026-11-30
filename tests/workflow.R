@@ -63,18 +63,46 @@ sensor_dir <- file.path(root, "sensors"); dir.create(sensor_dir)
 sensor_name <- "62163_2020-01-01-00-00-00-000.sensor.csv.gz"
 con <- gzfile(file.path(sensor_dir, sensor_name), "wt")
 utils::write.csv(data.frame(X = rep(0, 800L), Y = 0, Z = 1), con, row.names = FALSE); close(con)
+# Real archives also contain companion logs that are not acceleration inputs.
+log_name <- "62163_Logs.csv"
+writeLines(c("event,time", "start,2020-01-01"), file.path(sensor_dir, log_name))
+dir.create(file.path(sensor_dir, "nested"))
+second_sensor <- file.path("nested", "GT3XPLUS-AccelerationCalibrated.TEST.2020-01-01-00-00-10-000-P0000.sensor.csv")
+utils::write.csv(data.frame(X = rep(0, 800L), Y = 0, Z = 1),
+                 file.path(sensor_dir, second_sensor), row.names = FALSE)
 archive <- file.path(raw_dir, "62163.tar.bz2")
 old <- setwd(sensor_dir)
-utils::tar(archive, files = sensor_name, compression = "bzip2", tar = "internal")
+utils::tar(archive, files = c(sensor_name, second_sensor, log_name), compression = "bzip2", tar = "internal")
 setwd(old)
 downloaded <- download_nhanes("62163", "2011-12", file.path(root, "raw"), quiet = TRUE)
 stopifnot(downloaded$status == "success", file.exists(downloaded$archive), dir.exists(downloaded$extracted_dir))
 again <- download_nhanes("62163", "2011-12", file.path(root, "raw"), quiet = TRUE)
 stopifnot(identical(downloaded$sha256, again$sha256))
 np <- prepare_accelerometer(downloaded, tempfile(), timezone = "UTC")
-stopifnot(np$input_frequency == 80, nrow(readRDS(np$path)$data) == 800L)
+stopifnot(np$input_frequency == 80, nrow(readRDS(np$path)$data) == 1600L,
+          length(readRDS(np$path)$source) == 2L,
+          !any(grepl("Logs", readRDS(np$path)$source)))
 nd <- preprocess_chap(np, tempfile(), "UTC")
-stopifnot(identical(dim(readRDS(nd$path)$data), c(1L, 100L, 3L)))
+stopifnot(identical(dim(readRDS(nd$path)$data), c(2L, 100L, 3L)))
+# Automatic directory discovery and explicit NHANES path lists also skip logs.
+auto_nhanes <- prepare_accelerometer(downloaded$extracted_dir, tempfile(), "62163", 80, "UTC")
+listed_nhanes <- prepare_accelerometer(
+  list.files(sensor_dir, full.names = TRUE, recursive = TRUE),
+  tempfile(), "62163", 80, "UTC", format = "nhanes"
+)
+stopifnot(identical(readRDS(np$path)$data, readRDS(auto_nhanes$path)$data),
+          identical(readRDS(np$path)$data, readRDS(listed_nhanes$path)$data))
+logs_only <- file.path(root, "logs-only"); dir.create(logs_only)
+file.copy(file.path(sensor_dir, log_name), logs_only)
+missing_sensor <- tryCatch(
+  prepare_accelerometer(logs_only, tempfile(), "62163", 80, "UTC", format = "nhanes"),
+  error = function(e) conditionMessage(e)
+)
+stopifnot(identical(missing_sensor, "No NHANES sensor CSV files found."))
+# Malformed sensor filenames still fail validation rather than being skipped.
+malformed <- file.path(root, "missing-date.sensor.csv")
+file.copy(file.path(sensor_dir, second_sensor), malformed)
+expect_error(prepare_accelerometer(malformed, tempfile(), "62163", 80, "UTC", format = "nhanes"))
 fetch <- getFromNamespace("fetch_archive", "chapr")
 copy_archive <- file.path(root, "copied.tar.bz2")
 archive_url <- paste0("file://", if (.Platform$OS.type == "windows") "/" else "", normalizePath(archive, winslash = "/"))

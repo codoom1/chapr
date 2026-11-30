@@ -1,5 +1,7 @@
 # chapr 0.1.0
 
+- NHANES preparation excludes companion log CSVs and reads only sensor CSV or
+  CSV.gz files, including during automatic directory discovery.
 - The installed demo presents intermediate results and pauses before each stage
   in interactive R sessions; noninteractive runs continue without input.
 - Public-user setup no longer assumes a source checkout or maintainer renv
