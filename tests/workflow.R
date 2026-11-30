@@ -32,8 +32,16 @@ fixtures <- system.file("extdata", package = "chapr")
 sleep <- file.path(fixtures, "sleep_logs.csv")
 nonwear <- file.path(fixtures, "non_wear_times.csv")
 reference <- data.frame(ID = "dummy_logs", start = "2020-01-01 00:00:00", end = "2020-01-01 00:06:59", label = 0)
-logged <- preprocess_chap(prepared, file.path(root, "logged"), "UTC", sleep, nonwear, reference_labels = reference)
-alternate <- preprocess_chap(prepared, file.path(root, "alternate"), "UTC", file.path(fixtures, "sleep_intervals.csv"), nonwear, reference_labels = reference)
+logged_messages <- capture.output(
+  logged <- preprocess_chap(prepared, file.path(root, "logged"), "UTC", sleep, nonwear, reference_labels = reference),
+  type = "message"
+)
+alternate_messages <- capture.output(
+  alternate <- preprocess_chap(prepared, file.path(root, "alternate"), "UTC", file.path(fixtures, "sleep_intervals.csv"), nonwear, reference_labels = reference, quiet = TRUE),
+  type = "message"
+)
+stopifnot(length(logged_messages) > 0L, length(alternate_messages) == 0L)
+expect_error(preprocess_chap(prepared, tempfile(), "UTC", quiet = NA))
 baseline <- preprocess_chap(prepared, file.path(root, "baseline"), "UTC")
 a <- readRDS(logged$path); b <- readRDS(alternate$path); c <- readRDS(baseline$path)
 stopifnot(identical(a, b), identical(dim(a$data), c(138L, 100L, 3L)))
@@ -68,6 +76,8 @@ midnight <- recording[1:200, ]
 midnight$timestamp <- as.numeric(as.POSIXct("2020-01-01 23:59:50", tz = "America/New_York")) + (0:199) / 10
 pm <- prepare_accelerometer(midnight, tempfile(), "midnight", 10, "America/New_York")
 stopifnot(identical(pm$date, c("2020-01-01", "2020-01-02")))
+multi_day <- preprocess_chap(pm, tempfile(), "America/New_York", quiet = TRUE)
+stopifnot(nrow(multi_day) == 2L, identical(multi_day$date, pm$date))
 # NHANES adapter, offline archive download, cache reuse, and extraction.
 raw_dir <- file.path(root, "raw", "2011-12"); dir.create(raw_dir, recursive = TRUE)
 sensor_dir <- file.path(root, "sensors"); dir.create(sensor_dir)

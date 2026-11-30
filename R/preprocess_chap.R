@@ -1,14 +1,21 @@
 preprocess_chap <- function(input, output_dir = "data/preprocessed", timezone,
                             sleep_logs = NULL, non_wear_logs = NULL,
                             valid_days = NULL, reference_labels = NULL,
-                            overwrite = FALSE) {
+                            overwrite = FALSE, quiet = FALSE) {
+  if (!is.logical(quiet) || length(quiet) != 1L || is.na(quiet))
+    stop("quiet must be TRUE or FALSE.", call. = FALSE)
+  progress <- function(...) if (!quiet) message(...)
   timezone <- validate_timezone(timezone)
   files <- input_files(input, "prepared")
+  progress("Preprocessing ", length(files), " daily file(s).")
+  progress("Reading annotation logs...")
   sleep <- read_intervals(sleep_logs, "sleep", timezone)
   non_wear <- read_intervals(non_wear_logs, "non-wear", timezone)
   valid <- read_valid_dates(valid_days)
   reference <- read_references(reference_labels, timezone)
-  rows <- lapply(files, function(file) {
+  rows <- lapply(seq_along(files), function(i) {
+    file <- files[i]
+    progress("Reading prepared file ", i, "/", length(files), ": ", basename(file))
     rec <- readRDS(file)
     if (!identical(rec$format, "chap_acceleration") || !identical(rec$units, "g")) stop("Expected a prepared chap_acceleration RDS in g: ", file, call. = FALSE)
     if (!identical(rec$timezone, timezone)) stop("Prepared data timezone differs from preprocessing timezone.", call. = FALSE)
@@ -18,6 +25,7 @@ preprocess_chap <- function(input, output_dir = "data/preprocessed", timezone,
     stride <- as.integer(round(frequency / 10))
     tolerance <- max(1e-5, 0.02 / frequency)
     if (!length(rec$time) || nrow(rec$data) != length(rec$time) || ncol(rec$data) != 3L || any(!is.finite(rec$time)) || any(!is.finite(rec$data)) || any(diff(rec$time) <= 0)) stop("Invalid prepared sample data.", call. = FALSE)
+    progress("Building 10-second windows for ", id, " (", frequency, " Hz input)...")
     runs <- cumsum(c(TRUE, abs(diff(rec$time) - 1 / frequency) > tolerance))
     pieces <- lapply(unique(runs), function(run) {
       indices <- which(runs == run)
@@ -61,7 +69,11 @@ preprocess_chap <- function(input, output_dir = "data/preprocessed", timezone,
         metadata = list(sleep = sleep, non_wear = non_wear, valid_days = valid, reference = reference)))
     day <- unique(substr(format_clock(times, timezone), 1L, 10L))
     if (length(day) != 1L) stop("Prepared files must contain one local calendar day.", call. = FALSE)
+    progress("Writing day ", i, "/", length(files), ": ", id, " / ", day)
     path <- write_rds(object, file.path(output_dir, id, paste0(day, ".rds")), overwrite)
+    progress("Wrote ", length(times), " windows: ", sum(object$sleeping == 1L),
+      " sleep, ", sum(object$non_wear == 1L), " non-wear, ",
+      sum(object$sleeping == 0L & object$non_wear == 0L), " eligible for prediction.")
     data.frame(subject_id = id, date = day, path = path, input_frequency = 10L,
       timezone = timezone, stringsAsFactors = FALSE)
   })
@@ -70,7 +82,9 @@ preprocess_chap <- function(input, output_dir = "data/preprocessed", timezone,
     missing <- setdiff(ids, valid$subject_id)
     if (length(missing)) warning("No valid-day records for: ", paste(missing, collapse = ", "), "; their dates were not restricted.", call. = FALSE)
   }
-  new_manifest(rows, "preprocessed")
+  result <- new_manifest(rows, "preprocessed")
+  progress("Preprocessing complete: ", nrow(result), " daily file(s) written.")
+  result
 }
 input_files <- function(input, stage) {
   if (inherits(input, "chap_manifest")) {

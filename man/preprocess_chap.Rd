@@ -6,7 +6,7 @@ optional sleep, non-wear, valid-day, and reference annotations.}
 \usage{
 preprocess_chap(input, output_dir = "data/preprocessed", timezone,
   sleep_logs = NULL, non_wear_logs = NULL, valid_days = NULL,
-  reference_labels = NULL, overwrite = FALSE)
+  reference_labels = NULL, overwrite = FALSE, quiet = FALSE)
 }
 \arguments{
 \item{input}{A prepared manifest from \code{prepare_accelerometer()}, character
@@ -27,6 +27,8 @@ a warning and no date restriction. Dates use MM/DD/YYYY or YYYY-MM-DD.}
 Datetimes use YYYY-MM-DD HH:MM:SS or POSIXct. Labels are 0 for sitting and 1 for
 not-sitting. Intervals must not overlap for a subject.}
 \item{overwrite}{Whether existing output files may be replaced.}
+\item{quiet}{Logical; suppress preprocessing progress messages when
+\code{TRUE}. Defaults to \code{FALSE}. Errors and warnings are still reported.}
 }
 \value{A \code{chap_manifest} data frame with attribute
 \code{stage = "preprocessed"} and one row per subject-day output. Columns are
@@ -48,6 +50,13 @@ run in a daily file are dropped. Raw samples are not combined across daily
 files. Data are processed one daily file at a time. An error is raised if an
 input file has no complete 10-second windows. See the data-format guide for
 exact annotation schemas and tie behavior.}
+\section{Progress reporting}{
+Messages identify each daily input, window construction, output writing, and
+completion. After writing a file, the function reports window counts for sleep,
+non-wear, and eligibility for prediction. Sleep and non-wear counts can overlap;
+eligible windows have neither flag. A large daily input can take time between
+messages. Set \code{quiet = TRUE} to suppress progress without changing outputs.
+}
 \seealso{\code{\link{chapr-data-formats}}, \code{\link{prepare_accelerometer}},
 \code{\link{predict_chap}}, \code{\link{chapr-troubleshooting}}}
 \examples{
