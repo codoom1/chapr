@@ -8,7 +8,7 @@ prepare_accelerometer(input, output_dir = "data/processed", subject_id = NULL,
   input_frequency = NULL, timezone,
   format = c("auto", "csv", "actigraph", "nhanes"), time_col = "timestamp",
   axis_cols = c("X", "Y", "Z"), units = c("g", "m/s2"),
-  start_time = NULL, overwrite = FALSE, quiet = FALSE)
+  start_time = NULL, overwrite = TRUE, quiet = FALSE)
 }
 \arguments{
 \item{input}{A data frame, character vector of CSV or CSV.gz paths, directory
@@ -32,8 +32,9 @@ character values use YYYY-MM-DD HH:MM:SS, with optional fractional seconds.}
 \item{start_time}{One timestamp, in the same representation as \code{time_col},
 for a single regularly sampled ordinary input lacking a timestamp column.
 Ignored when a timestamp column or device-header start time is available.}
-\item{overwrite}{Logical; replace existing daily outputs when \code{TRUE}.
-The default stops if a destination already exists.}
+\item{overwrite}{Logical; replace existing prepared daily outputs. Defaults to
+\code{TRUE}, allowing preparation to be rerun in the same output directory.
+Set \code{FALSE} to stop if a destination already exists.}
 \item{quiet}{Logical; suppress preparation progress messages when \code{TRUE}.
 By default, reports inputs read, day files being written, and completion.}
 }

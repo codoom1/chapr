@@ -1,5 +1,7 @@
 # chapr 0.1.0
 
+- prepare_accelerometer() replaces existing prepared daily files by default.
+  Set overwrite = FALSE to preserve existing outputs.
 - Prediction reports checkpoint loading, participants, daily inputs, inference
   batches, and output counts. Use quiet = TRUE to suppress prediction and model
   download progress.

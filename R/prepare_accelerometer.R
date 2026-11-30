@@ -4,7 +4,7 @@ prepare_accelerometer <- function(input, output_dir = "data/processed", subject_
                                   format = c("auto", "csv", "actigraph", "nhanes"),
                                   time_col = "timestamp", axis_cols = c("X", "Y", "Z"),
                                   units = c("g", "m/s2"), start_time = NULL,
-                                  overwrite = FALSE, quiet = FALSE) {
+                                  overwrite = TRUE, quiet = FALSE) {
   if (!is.logical(quiet) || length(quiet) != 1L || is.na(quiet))
     stop("quiet must be TRUE or FALSE.", call. = FALSE)
   progress <- function(...) if (!quiet) message(...)

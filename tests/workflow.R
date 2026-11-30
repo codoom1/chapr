@@ -22,7 +22,13 @@ quiet_messages <- capture.output(
 stopifnot(length(progress_messages) > 0L, length(quiet_messages) == 0L,
           identical(readRDS(prepared$path), readRDS(quiet_prepared$path)))
 expect_error(prepare_accelerometer(recording, tempfile(), "dummy_logs", 10, "UTC", quiet = NA))
-expect_error(prepare_accelerometer(recording, file.path(root, "prepared"), "dummy_logs", 10, "UTC"))
+expect_error(prepare_accelerometer(recording, file.path(root, "prepared"), "dummy_logs", 10, "UTC", overwrite = FALSE))
+# Preparation replaces existing files by default, including updated samples.
+replacement <- recording
+replacement$X <- replacement$X + 1
+replaced <- prepare_accelerometer(replacement, file.path(root, "quiet"), "dummy_logs", 10, "UTC", quiet = TRUE)
+stopifnot(identical(replaced$path, quiet_prepared$path),
+          identical(readRDS(replaced$path)$data[, 1], replacement$X))
 expect_error(prepare_accelerometer(recording, tempfile(), "../escape", 10, "UTC"))
 expect_error(prepare_accelerometer(recording, tempfile(), "dummy_logs", 25, "UTC"))
 expect_error(prepare_accelerometer(recording, tempfile(), "dummy_logs", 10, "invalid/zone"))
