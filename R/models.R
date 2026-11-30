@@ -15,7 +15,9 @@ install_chap_models <- function(placement = c("hip", "wrist"), source_dir = NULL
                                 cache_dir = chap_model_cache(),
                                 base_url = getOption("chapr.model_base_url",
                                   "https://github.com/codoom1/CHAP2R/releases/download/checkpoints-v1.0.0"),
-                                overwrite = FALSE) {
+                                overwrite = FALSE, quiet = FALSE) {
+  if (!is.logical(quiet) || length(quiet) != 1L || is.na(quiet))
+    stop("quiet must be TRUE or FALSE.", call. = FALSE)
   placement <- match.arg(placement, c("hip", "wrist"), several.ok = TRUE)
   rows <- lapply(placement, function(place) {
     rec <- model_record(place)
@@ -31,7 +33,7 @@ install_chap_models <- function(placement = c("hip", "wrist"), source_dir = NULL
       } else {
         if (!nzchar(base_url)) stop("Checkpoint hosting is not configured. Supply source_dir, or set options(chapr.model_base_url = <versioned release asset URL>).", call. = FALSE)
         url <- paste0(sub("/$", "", base_url), "/", rec$filename)
-        if (utils::download.file(url, tmp, mode = "wb", method = "libcurl") != 0L) stop("Checkpoint download failed.", call. = FALSE)
+        if (utils::download.file(url, tmp, mode = "wb", method = "libcurl", quiet = quiet) != 0L) stop("Checkpoint download failed.", call. = FALSE)
       }
       if (!identical(sha256_file(tmp), rec$sha256)) stop("Downloaded checkpoint failed SHA-256 verification.", call. = FALSE)
       if (!replace_file(tmp, target)) stop("Could not install checkpoint.", call. = FALSE)

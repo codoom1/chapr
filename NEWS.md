@@ -1,5 +1,8 @@
 # chapr 0.1.0
 
+- Prediction reports checkpoint loading, participants, daily inputs, inference
+  batches, and output counts. Use quiet = TRUE to suppress prediction and model
+  download progress.
 - Preprocessing reports daily input/output progress and window eligibility
   counts by default. Use quiet = TRUE to suppress progress messages.
 - Acceleration preparation reports input, participant, and daily output progress

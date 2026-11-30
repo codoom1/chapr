@@ -80,7 +80,7 @@ as_nhwc3 <- function(x) {
 
 
 
-segment_predict <- function(model, x, bi_lstm_win_size, padding = "drop", downsample_window = 0.1, device = NULL, return_probabilities = FALSE, threshold = 0.5, batch_n_seq = 64L) {
+segment_predict <- function(model, x, bi_lstm_win_size, padding = "drop", downsample_window = 0.1, device = NULL, return_probabilities = FALSE, threshold = 0.5, batch_n_seq = 64L, quiet = TRUE) {
   if (!padding %in% c("drop", "zero", "wrap")) {
     stop("padding must be one of: drop, zero, wrap")
   }
@@ -146,9 +146,6 @@ segment_predict <- function(model, x, bi_lstm_win_size, padding = "drop", downsa
   for (b in seq_len(n_batches)) {
     seq_start <- (b - 1L) * batch_n_seq + 1L
     seq_end <- min(n_seq, b * batch_n_seq)
-    if (b == 1L || b == n_batches || (b %% progress_every) == 0L) {
-    }
-
     idx_start <- (seq_start - 1L) * bi_lstm_win_size + 1L
     idx_end <- seq_end * bi_lstm_win_size
     chunk <- x[idx_start:idx_end, , , drop = FALSE] # [batch_seq*win, 100, 3]
@@ -163,6 +160,9 @@ segment_predict <- function(model, x, bi_lstm_win_size, padding = "drop", downsa
     pred <- (prob >= threshold)$to(dtype = torch_int())
     preds <- c(preds, as.integer(flatten_seq_order(as.array(pred$cpu()))))
     probs_all <- c(probs_all, probs_vec)
+    if (!quiet && (b == 1L || b == n_batches || (b %% progress_every) == 0L)) {
+      message("  Inference batch ", b, "/", n_batches, " complete.")
+    }
   }
 
   if (padding == "wrap" && wrapped) {

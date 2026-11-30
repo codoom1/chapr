@@ -8,7 +8,7 @@ predict_chap(input, placement, output_dir = "data/predictions",
   device = "auto", threshold = 0.5, padding = "drop",
   include_probability = TRUE, include_segment = FALSE,
   include_reference = FALSE, overwrite = FALSE,
-  cache_dir = chap_model_cache(), timezone = NULL)
+  cache_dir = chap_model_cache(), timezone = NULL, quiet = FALSE)
 }
 \arguments{
 \item{input}{A preprocessed manifest from \code{preprocess_chap()}, character
@@ -30,6 +30,8 @@ missing references are NA (empty CSV cells).}
 \item{cache_dir}{Directory containing checksum-verified model files.}
 \item{timezone}{Required for compatible legacy RDS files without timezone metadata.
 Otherwise read from preprocessing metadata.}
+\item{quiet}{Logical; suppress prediction and checkpoint download progress when
+\code{TRUE}. Defaults to \code{FALSE}. Errors and warnings are still reported.}
 }
 \value{A \code{chap_manifest} data frame with attribute
 \code{stage = "predictions"} and one row per emitted subject-day CSV. Columns
@@ -44,6 +46,15 @@ and timing gaps break segments. Sequence tails carry across adjacent days;
 incomplete tails at actual segment ends follow the padding policy. Model weights
 are checked against the packaged registry; arbitrary checkpoints are unsupported.
 Torch's backend must be installed separately with torch::install_torch().}
+\section{Progress reporting}{
+Messages identify checkpoint verification and model loading, input indexing,
+participants and daily files, eligible/excluded window counts, inference batches,
+and daily outputs. Batch counts refer to each inference call within a continuous
+segment, not to a percentage of the entire recording. Large operations can take
+time between messages. Completion is reported after prediction and metadata
+files have been written. Set \code{quiet = TRUE} to suppress progress without
+changing predictions. Torch runtime setup may emit its own messages.
+}
 \section{Sequence handling}{
 Only windows with both sleep and non-wear flags equal to zero are eligible.
 Sleep, non-wear, and timing gaps terminate a continuous segment. Eligible

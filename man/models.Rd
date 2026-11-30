@@ -12,7 +12,7 @@ install_chap_models(placement = c("hip", "wrist"), source_dir = NULL,
   cache_dir = chap_model_cache(),
   base_url = getOption("chapr.model_base_url",
     "https://github.com/codoom1/CHAP2R/releases/download/checkpoints-v1.0.0"),
-  overwrite = FALSE)
+  overwrite = FALSE, quiet = FALSE)
 }
 \arguments{
 \item{placement}{Character vector containing \code{"hip"}, \code{"wrist"},
@@ -25,6 +25,8 @@ directory instead of downloaded; checksums must still match.}
 published CHAP2R checkpoints-v1.0.0 release. Override with this argument or the
 chapr.model_base_url option to use a mirror with matching checkpoint checksums.}
 \item{overwrite}{Replace existing cached files after checksum validation.}
+\item{quiet}{Logical; suppress checkpoint download progress when \code{TRUE}.
+Defaults to \code{FALSE}. Errors and warnings are still reported.}
 }
 \value{\code{chap_model_info()} returns a data frame with one row per supported
 checkpoint and columns \code{placement}, \code{model}, \code{version},

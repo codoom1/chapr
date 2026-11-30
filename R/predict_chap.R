@@ -4,7 +4,11 @@ predict_chap <- function(input, placement, output_dir = "data/predictions",
                           device = "auto", threshold = 0.5, padding = "drop",
                           include_probability = TRUE, include_segment = FALSE,
                           include_reference = FALSE, overwrite = FALSE,
-                          cache_dir = chap_model_cache(), timezone = NULL) {
+                          cache_dir = chap_model_cache(), timezone = NULL,
+                          quiet = FALSE) {
+  if (!is.logical(quiet) || length(quiet) != 1L || is.na(quiet))
+    stop("quiet must be TRUE or FALSE.", call. = FALSE)
+  progress <- function(...) if (!quiet) message(...)
   placement <- match.arg(placement, c("hip", "wrist"))
   padding <- match.arg(padding, c("drop", "zero", "wrap"))
   device <- match.arg(tolower(device), c("auto", "cpu", "cuda"))
@@ -12,17 +16,24 @@ predict_chap <- function(input, placement, output_dir = "data/predictions",
   if (!torch::torch_is_installed()) stop("Torch runtime is missing. Run torch::install_torch(), then restart R.", call. = FALSE)
   rec <- model_record(placement)
   path <- model_path(rec, cache_dir)
-  if (!file.exists(path)) install_chap_models(placement, cache_dir = cache_dir)
+  if (!file.exists(path)) {
+    progress("Downloading checkpoint: ", rec$model)
+    install_chap_models(placement, cache_dir = cache_dir, quiet = quiet)
+  }
+  progress("Verifying checkpoint: ", rec$model)
   if (!identical(sha256_file(path), rec$sha256)) stop("Checkpoint SHA-256 verification failed.", call. = FALSE)
   if (device == "auto") device <- if (torch::cuda_is_available()) "cuda" else "cpu"
   if (device == "cuda" && !torch::cuda_is_available()) stop("CUDA is unavailable; use device = 'cpu'.", call. = FALSE)
+  progress("Loading ", rec$model, " on ", device, "...")
   compute <- torch::torch_device(device)
   constructor <- chap_architecture()
   model <- constructor(amp_factor = 2L, bi_lstm_win_size = 42L, num_classes = 2L)
   model <- load_chap_weights(model, path, compute)
   files <- input_files(input, "preprocessed")
   # Lightweight file index (one RDS at a time) also supports old project RDS files.
-  index <- lapply(files, function(file) {
+  index <- lapply(seq_along(files), function(i) {
+    file <- files[i]
+    progress("Indexing preprocessed file ", i, "/", length(files), ": ", basename(file))
     day <- readRDS(file)
     id <- if (!is.null(day$subject_id)) day$subject_id else basename(dirname(file))
     tz <- if (!is.null(day$timezone)) day$timezone else timezone
@@ -33,7 +44,10 @@ predict_chap <- function(input, placement, output_dir = "data/predictions",
     list(path = file, id = validate_id(id), timezone = tz, first = day$time[1L], last = tail(day$time, 1L))
   })
   rows <- list()
-  for (id in unique(vapply(index, `[[`, character(1), "id"))) {
+  subjects <- unique(vapply(index, `[[`, character(1), "id"))
+  for (subject_index in seq_along(subjects)) {
+    id <- subjects[subject_index]
+    progress("Predicting participant ", subject_index, "/", length(subjects), ": ", id)
     entries <- index[vapply(index, function(x) x$id == id, logical(1))]
     entries <- entries[order(vapply(entries, `[[`, numeric(1), "first"))]
     zones <- unique(vapply(entries, `[[`, character(1), "timezone"))
@@ -57,9 +71,11 @@ predict_chap <- function(input, placement, output_dir = "data/predictions",
     slice_piece <- function(x, indices) list(x = x$x[indices, , , drop = FALSE], time = x$time[indices], label = x$label[indices])
     emit <- function(piece, mode) {
       if (!length(piece$time)) return(invisible(NULL))
+      progress("Processing ", length(piece$time), " windows for ", id,
+        ", segment ", segment_id, " (padding: ", mode, ").")
       result <- torch::with_no_grad({
         segment_predict(model, piece$x, bi_lstm_win_size = 42L, padding = mode,
-          device = compute, return_probabilities = TRUE, threshold = threshold)
+          device = compute, return_probabilities = TRUE, threshold = threshold, quiet = quiet)
       })
       n <- length(result$prediction)
       if (!n) return(invisible(NULL))
@@ -77,9 +93,14 @@ predict_chap <- function(input, placement, output_dir = "data/predictions",
         carry <<- NULL; active <<- FALSE; segment_id <<- segment_id + 1L
       }
     }
-    for (entry in entries) {
+    for (entry_index in seq_along(entries)) {
+      entry <- entries[[entry_index]]
+      progress("Reading day ", entry_index, "/", length(entries), " for ", id,
+        ": ", basename(entry$path))
       day <- readRDS(entry$path)
       flags <- day$sleeping == 1L | day$non_wear == 1L
+      progress("  ", length(flags), " windows: ", sum(flags), " excluded, ",
+        sum(!flags), " eligible.")
       # Each contiguous block has one flag value and no missing 10-second steps.
       breaks <- c(TRUE, diff(day$time) > 10.001 | diff(day$time) < 9.999 | diff(flags) != 0L)
       groups <- split(seq_along(day$time), cumsum(breaks))
@@ -111,6 +132,7 @@ predict_chap <- function(input, placement, output_dir = "data/predictions",
     for (date in unique(dates)) {
       out <- output[dates == date, , drop = FALSE]
       csv <- file.path(subject_dir, paste0(date, ".csv"))
+      progress("Writing predictions: ", id, " / ", date, " (", nrow(out), " rows).")
       check_output(csv, overwrite)
       utils::write.csv(out, csv, row.names = FALSE, na = "")
       metadata <- list(package_version = as.character(utils::packageVersion("chapr")),
@@ -122,8 +144,12 @@ predict_chap <- function(input, placement, output_dir = "data/predictions",
       rows[[length(rows) + 1L]] <- data.frame(subject_id = id, date = date,
         path = absolute_path(csv), model = rec$model, predictions = nrow(out), stringsAsFactors = FALSE)
     }
+    progress("Prediction complete for ", id, ": ", nrow(output), " rows written.")
   }
-  new_manifest(rows, "predictions")
+  result <- new_manifest(rows, "predictions")
+  progress("Prediction complete: ", sum(result$predictions), " rows across ",
+    nrow(result), " daily file(s).")
+  result
 }
 validate_day <- function(day) {
   required <- c("time", "data", "sleeping", "non_wear", "label")

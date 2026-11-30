@@ -21,10 +21,27 @@ processed <- preprocess_chap(prepared, file.path(root, "processed"), "UTC",
   sleep_logs = file.path(fixtures, "sleep_logs.csv"),
   non_wear_logs = file.path(fixtures, "non_wear_times.csv"), reference_labels = reference)
 day <- readRDS(processed$path)
+# A local release mirror exercises first-use downloads without network access.
+quiet_cache <- file.path(root, "quiet_cache")
+previous_base_url <- getOption("chapr.model_base_url")
+options(chapr.model_base_url = utils::URLencode(paste0("file://",
+  if (.Platform$OS.type == "windows") "/" else "", normalizePath("model-assets", winslash = "/"))))
 # Compare with frozen outputs validated against the original implementation.
 for (placement in c("hip", "wrist")) {
-  out <- predict_chap(processed, placement, file.path(root, "predictions"), device = "cpu",
-    include_segment = TRUE, include_reference = TRUE, cache_dir = cache)
+  progress_messages <- capture.output(
+    out <- predict_chap(processed, placement, file.path(root, "predictions"), device = "cpu",
+      include_segment = TRUE, include_reference = TRUE, cache_dir = cache),
+    type = "message"
+  )
+  quiet_messages <- capture.output(
+    quiet_out <- predict_chap(processed, placement, file.path(root, "quiet_predictions"), device = "cpu",
+      include_segment = TRUE, include_reference = TRUE, cache_dir = quiet_cache, quiet = TRUE),
+    type = "message"
+  )
+  stopifnot(length(progress_messages) > 0L, length(quiet_messages) == 0L,
+            identical(readLines(out$path), readLines(quiet_out$path)),
+            identical(readLines(sub("[.]csv$", ".metadata.json", out$path)),
+                      readLines(sub("[.]csv$", ".metadata.json", quiet_out$path))))
   csv <- utils::read.csv(out$path, stringsAsFactors = FALSE, na.strings = "")
   stopifnot(nrow(csv) == 126L, identical(csv$segment, rep(0:2, each = 42L)))
   stopifnot(all(csv$reference_label[1:42] == "sitting"), all(is.na(csv$reference_label[43:126])))
@@ -41,11 +58,20 @@ for (placement in c("hip", "wrist")) {
   }
   cat("PASS:", placement, "model agrees with original inference; sleep/non-wear exclusions and reference columns verified.\n")
 }
+options(chapr.model_base_url = previous_base_url)
 # A zero-logit mock tests exact probability 0.5 through the actual inference path.
 infer <- getFromNamespace("segment_predict", "chapr")
 zero_model <- function(x) torch::torch_zeros(c(as.integer(x$size(1) / 42L), 42L))
 boundary <- torch::with_no_grad(infer(zero_model, array(0, c(42L,100L,3L)), 42L, return_probabilities = TRUE))
 stopifnot(all(boundary$probability == 0.5), all(boundary$prediction == 1L))
+# Multiple inference batches report progress without changing their outputs.
+batch_messages <- capture.output(
+  batched <- torch::with_no_grad(infer(zero_model, array(0, c(126L,100L,3L)), 42L,
+    return_probabilities = TRUE, batch_n_seq = 1L, quiet = FALSE)),
+  type = "message"
+)
+stopifnot(length(batch_messages) == 3L, length(batched$prediction) == 126L,
+          all(batched$probability == 0.5), all(batched$prediction == 1L))
 # 84 windows split 20/64 across midnight must retain the same 42-window context.
 cross <- day
 cross$time <- as.numeric(as.POSIXct("2020-01-01 23:56:40", tz = "UTC")) + (0:83) * 10
