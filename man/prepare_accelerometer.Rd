@@ -8,7 +8,7 @@ prepare_accelerometer(input, output_dir = "data/processed", subject_id = NULL,
   input_frequency = NULL, timezone,
   format = c("auto", "csv", "actigraph", "nhanes"), time_col = "timestamp",
   axis_cols = c("X", "Y", "Z"), units = c("g", "m/s2"),
-  start_time = NULL, overwrite = FALSE)
+  start_time = NULL, overwrite = FALSE, quiet = FALSE)
 }
 \arguments{
 \item{input}{A data frame, character vector of CSV or CSV.gz paths, directory
@@ -34,6 +34,8 @@ for a single regularly sampled ordinary input lacking a timestamp column.
 Ignored when a timestamp column or device-header start time is available.}
 \item{overwrite}{Logical; replace existing daily outputs when \code{TRUE}.
 The default stops if a destination already exists.}
+\item{quiet}{Logical; suppress preparation progress messages when \code{TRUE}.
+By default, reports inputs read, day files being written, and completion.}
 }
 \value{A \code{chap_manifest} data frame with \code{stage = "prepared"} as an
 attribute and one row per subject-day file. Columns are \code{subject_id},
@@ -54,6 +56,15 @@ Multiple files for one subject are ordered by timestamp before daily output.
 Preparation reads the supplied raw inputs into memory; a directory is not a
 streaming interface for an arbitrarily large study. Process subjects separately
 when sizing a workflow for available memory.}
+\section{Progress reporting}{
+Progress messages identify the subject, each input being read, the grouping
+stage, and each daily output being written. Download manifests also report
+participant counts. Messages mark the start of each operation; a large file or
+day can take time before the next message appears. A completion message is
+emitted only after all daily files for that subject have been written.
+Set \code{quiet = TRUE} to suppress progress in scripts. Errors and warnings
+are still reported; output files and the returned manifest are unchanged.
+}
 \seealso{\code{\link{chapr-data-formats}}, \code{\link{download_nhanes}},
 \code{\link{preprocess_chap}}, \code{\link{chapr-workflow}}}
 \examples{

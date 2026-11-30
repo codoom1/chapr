@@ -4,7 +4,10 @@ prepare_accelerometer <- function(input, output_dir = "data/processed", subject_
                                   format = c("auto", "csv", "actigraph", "nhanes"),
                                   time_col = "timestamp", axis_cols = c("X", "Y", "Z"),
                                   units = c("g", "m/s2"), start_time = NULL,
-                                  overwrite = FALSE) {
+                                  overwrite = FALSE, quiet = FALSE) {
+  if (!is.logical(quiet) || length(quiet) != 1L || is.na(quiet))
+    stop("quiet must be TRUE or FALSE.", call. = FALSE)
+  progress <- function(...) if (!quiet) message(...)
   timezone <- validate_timezone(timezone)
   format <- match.arg(format)
   units <- match.arg(units)
@@ -13,9 +16,10 @@ prepare_accelerometer <- function(input, output_dir = "data/processed", subject_
     good <- input[input$status == "success", , drop = FALSE]
     if (!nrow(good)) stop("No successful downloads to prepare.", call. = FALSE)
     parts <- lapply(seq_len(nrow(good)), function(i) {
+      progress("Preparing participant ", i, "/", nrow(good), ": ", good$subject_id[i])
       prepare_accelerometer(good$extracted_dir[i], output_dir, good$subject_id[i],
         if (is.null(input_frequency)) 80 else input_frequency, timezone,
-        format = "nhanes", units = units, overwrite = overwrite)
+        format = "nhanes", units = units, overwrite = overwrite, quiet = quiet)
     })
     return(new_manifest(parts, "prepared"))
   }
@@ -43,7 +47,9 @@ prepare_accelerometer <- function(input, output_dir = "data/processed", subject_
   frequency <- positive_number(input_frequency, "input_frequency")
   if (abs(frequency / 10 - round(frequency / 10)) > 1e-8 || frequency < 10)
     stop("input_frequency must be an integer multiple of 10 Hz; resample other rates before preparation.", call. = FALSE)
+  progress("Preparing ", subject_id, ": ", length(inputs), " input(s) at ", frequency, " Hz.")
   records <- lapply(seq_along(inputs), function(i) {
+    progress("Reading input ", i, "/", length(inputs), ": ", basename(paths[i]))
     item <- inputs[[i]]
     kind <- format
     if (is.data.frame(item)) {
@@ -92,9 +98,12 @@ prepare_accelerometer <- function(input, output_dir = "data/processed", subject_
     list(time = times, data = xyz)
   })
   # Group pieces by calendar day without concatenating an entire study's data.
+  progress("Grouping samples by recording day for ", subject_id, "...")
   days <- lapply(records, function(x) substr(format_clock(x$time, timezone), 1L, 10L))
   all_days <- sort(unique(unlist(lapply(days, unique))))
-  rows <- lapply(all_days, function(day) {
+  rows <- lapply(seq_along(all_days), function(day_index) {
+    day <- all_days[day_index]
+    progress("Writing day ", day_index, "/", length(all_days), ": ", day)
     pieces <- lapply(seq_along(records), function(i) {
       idx <- which(days[[i]] == day)
       list(time = records[[i]]$time[idx], data = records[[i]]$data[idx, , drop = FALSE])
@@ -115,5 +124,7 @@ prepare_accelerometer <- function(input, output_dir = "data/processed", subject_
     data.frame(subject_id = subject_id, date = day, path = path,
       input_frequency = frequency, timezone = timezone, stringsAsFactors = FALSE)
   })
-  new_manifest(rows, "prepared")
+  result <- new_manifest(rows, "prepared")
+  progress("Preparation complete for ", subject_id, ": ", nrow(result), " daily file(s) written.")
+  result
 }

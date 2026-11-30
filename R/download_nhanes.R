@@ -84,5 +84,5 @@ download_prepare_nhanes <- function(participant_id, cycle, raw_dir = "data/raw",
                                     overwrite = FALSE, quiet = FALSE) {
   downloaded <- download_nhanes(participant_id, cycle, raw_dir, overwrite = overwrite, quiet = quiet)
   prepare_accelerometer(downloaded, output_dir = output_dir, timezone = timezone,
-    format = "nhanes", input_frequency = 80, overwrite = overwrite)
+    format = "nhanes", input_frequency = 80, overwrite = overwrite, quiet = quiet)
 }

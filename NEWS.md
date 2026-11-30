@@ -1,5 +1,8 @@
 # chapr 0.1.0
 
+- Acceleration preparation reports input, participant, and daily output progress
+  by default. Use quiet = TRUE to suppress progress, including through the
+  combined NHANES download/preparation helper.
 - NHANES preparation excludes companion log CSVs and reads only sensor CSV or
   CSV.gz files, including during automatic directory discovery.
 - The installed demo presents intermediate results and pauses before each stage

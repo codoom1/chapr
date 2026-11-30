@@ -22,7 +22,8 @@ Archives are retained. Use \code{TRUE} before passing a download manifest to
 \item{overwrite}{Replace previously generated files.}
 \item{retries}{Number of retries after the first download attempt.}
 \item{timeout}{Download timeout in seconds.}
-\item{quiet}{Suppress download progress.}
+\item{quiet}{Suppress download progress. For \code{download_prepare_nhanes()},
+also suppress preparation progress messages.}
 \item{output_dir}{Root for prepared daily acceleration RDS files.}
 \item{timezone}{Named Olson timezone corresponding to the recording clock.}
 }

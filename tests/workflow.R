@@ -9,8 +9,19 @@ start <- as.numeric(as.POSIXct("2020-01-01 00:00:00", tz = "UTC"))
 n <- 138L * 100L
 recording <- data.frame(timestamp = start + (seq_len(n) - 1L) / 10,
                         X = sin(seq_len(n) / 10), Y = 0, Z = 1)
-prepared <- prepare_accelerometer(recording, file.path(root, "prepared"), "dummy_logs", 10, "UTC")
+progress_messages <- capture.output(
+  prepared <- prepare_accelerometer(recording, file.path(root, "prepared"), "dummy_logs", 10, "UTC"),
+  type = "message"
+)
 stopifnot(inherits(prepared, "chap_manifest"), file.exists(prepared$path))
+# Quiet mode suppresses progress without changing the prepared recording.
+quiet_messages <- capture.output(
+  quiet_prepared <- prepare_accelerometer(recording, file.path(root, "quiet"), "dummy_logs", 10, "UTC", quiet = TRUE),
+  type = "message"
+)
+stopifnot(length(progress_messages) > 0L, length(quiet_messages) == 0L,
+          identical(readRDS(prepared$path), readRDS(quiet_prepared$path)))
+expect_error(prepare_accelerometer(recording, tempfile(), "dummy_logs", 10, "UTC", quiet = NA))
 expect_error(prepare_accelerometer(recording, file.path(root, "prepared"), "dummy_logs", 10, "UTC"))
 expect_error(prepare_accelerometer(recording, tempfile(), "../escape", 10, "UTC"))
 expect_error(prepare_accelerometer(recording, tempfile(), "dummy_logs", 25, "UTC"))
@@ -84,6 +95,19 @@ stopifnot(np$input_frequency == 80, nrow(readRDS(np$path)$data) == 1600L,
           !any(grepl("Logs", readRDS(np$path)$source)))
 nd <- preprocess_chap(np, tempfile(), "UTC")
 stopifnot(identical(dim(readRDS(nd$path)$data), c(2L, 100L, 3L)))
+# Quiet propagates through both NHANES helpers while cached downloads are reused.
+manifest_messages <- capture.output(
+  quiet_np <- prepare_accelerometer(downloaded, tempfile(), timezone = "UTC", quiet = TRUE),
+  type = "message"
+)
+combined_messages <- capture.output(
+  combined <- download_prepare_nhanes("62163", "2011-12", raw_dir = file.path(root, "raw"),
+    output_dir = tempfile(), timezone = "UTC", quiet = TRUE),
+  type = "message"
+)
+stopifnot(length(manifest_messages) == 0L, length(combined_messages) == 0L,
+          identical(readRDS(np$path), readRDS(quiet_np$path)),
+          identical(readRDS(np$path), readRDS(combined$path)))
 # Automatic directory discovery and explicit NHANES path lists also skip logs.
 auto_nhanes <- prepare_accelerometer(downloaded$extracted_dir, tempfile(), "62163", 80, "UTC")
 listed_nhanes <- prepare_accelerometer(
