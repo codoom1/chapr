@@ -6,7 +6,7 @@ optional sleep, non-wear, valid-day, and reference annotations.}
 \usage{
 preprocess_chap(input, output_dir = "data/preprocessed", timezone,
   sleep_logs = NULL, non_wear_logs = NULL, valid_days = NULL,
-  reference_labels = NULL, overwrite = FALSE, quiet = FALSE)
+  reference_labels = NULL, overwrite = TRUE, quiet = FALSE)
 }
 \arguments{
 \item{input}{A prepared manifest from \code{prepare_accelerometer()}, character
@@ -26,7 +26,8 @@ a warning and no date restriction. Dates use MM/DD/YYYY or YYYY-MM-DD.}
 \item{reference_labels}{CSV path or data frame with ID, start, end, label.
 Datetimes use YYYY-MM-DD HH:MM:SS or POSIXct. Labels are 0 for sitting and 1 for
 not-sitting. Intervals must not overlap for a subject.}
-\item{overwrite}{Whether existing output files may be replaced.}
+\item{overwrite}{Logical; replace existing preprocessed outputs. Defaults to
+\code{TRUE}. Set \code{FALSE} to stop when a destination already exists.}
 \item{quiet}{Logical; suppress preprocessing progress messages when
 \code{TRUE}. Defaults to \code{FALSE}. Errors and warnings are still reported.}
 }

@@ -7,7 +7,7 @@ checkpoint. Output probability is the probability of not-sitting.}
 predict_chap(input, placement, output_dir = "data/predictions",
   device = "auto", threshold = 0.5, padding = "drop",
   include_probability = TRUE, include_segment = FALSE,
-  include_reference = FALSE, overwrite = FALSE,
+  include_reference = FALSE, overwrite = TRUE,
   cache_dir = chap_model_cache(), timezone = NULL, quiet = FALSE)
 }
 \arguments{
@@ -26,7 +26,8 @@ used to predict tail windows.}
 \item{include_segment}{Include zero-based continuous awake/wear segment IDs.}
 \item{include_reference}{Include independent reference_label annotations;
 missing references are NA (empty CSV cells).}
-\item{overwrite}{Whether existing day CSVs and metadata may be replaced.}
+\item{overwrite}{Logical; replace existing prediction CSVs and metadata.
+Defaults to \code{TRUE}. Set \code{FALSE} to stop when a destination already exists.}
 \item{cache_dir}{Directory containing checksum-verified model files.}
 \item{timezone}{Required for compatible legacy RDS files without timezone metadata.
 Otherwise read from preprocessing metadata.}
@@ -87,8 +88,8 @@ the timezone is recorded in the companion JSON.}
 \code{not-sitting}, or \code{NA}, written as an empty cell.}
 }
 Files use \file{<output_dir>/<subject>/<model>/<date>.csv} and
-\file{<date>.metadata.json}. Existing destinations are protected unless
-\code{overwrite = TRUE}. See \code{\link{chapr-data-formats}} for provenance
+\file{<date>.metadata.json}. Existing destinations are replaced by default. Set
+\code{overwrite = FALSE} to protect them. See \code{\link{chapr-data-formats}} for provenance
 fields and internal annotation codes.
 }
 \seealso{\code{\link{preprocess_chap}}, \code{\link{install_chap_models}},

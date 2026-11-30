@@ -29,7 +29,7 @@ activation, run \code{renv::restore()}, then \code{renv::status()}. A consistent
 lockfile does not itself load chapr or install the separate torch runtime.}
 \item{Torch runtime is missing}{Run \code{torch::install_torch()}, restart R
 if prompted, and check \code{torch::torch_is_installed()}.}
-\item{No progress from model installation}{Existing checkpoint files are
+\item{No progress from model installation}{With \code{overwrite = FALSE}, existing checkpoint files are
 checksum-verified and reused. A successful call returns model information and
 local paths; it need not download anything.}
 \item{HTTP 404 during a model download}{Check the exact asset URL, release tag,
@@ -59,8 +59,9 @@ lengths. The default \code{padding = "drop"} requires at least 42 contiguous
 eligible windows per sequence. \code{padding = "zero"} retains shorter tails
 with artificial zero context; consider whether that is appropriate for the
 analysis. Completely excluded recordings still have no predictions.}
-\item{Output exists}{Choose a new output directory or deliberately use
-\code{overwrite = TRUE}. After changing logs, rerun both preprocessing and
+\item{Output exists}{File-writing functions replace existing outputs by
+default. This error occurs when \code{overwrite = FALSE}; use a new directory
+or allow replacement with \code{overwrite = TRUE}. After changing logs, rerun both preprocessing and
 prediction.}
 \item{Unexpected timestamps or exclusions}{Check timezone consistency, exact
 subject IDs, annotation column order, overnight end dates, and valid-day

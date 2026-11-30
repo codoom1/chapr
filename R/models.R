@@ -15,7 +15,7 @@ install_chap_models <- function(placement = c("hip", "wrist"), source_dir = NULL
                                 cache_dir = chap_model_cache(),
                                 base_url = getOption("chapr.model_base_url",
                                   "https://github.com/codoom1/CHAP2R/releases/download/checkpoints-v1.0.0"),
-                                overwrite = FALSE, quiet = FALSE) {
+                                overwrite = TRUE, quiet = FALSE) {
   if (!is.logical(quiet) || length(quiet) != 1L || is.na(quiet))
     stop("quiet must be TRUE or FALSE.", call. = FALSE)
   placement <- match.arg(placement, c("hip", "wrist"), several.ok = TRUE)

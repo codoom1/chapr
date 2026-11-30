@@ -12,7 +12,7 @@ install_chap_models(placement = c("hip", "wrist"), source_dir = NULL,
   cache_dir = chap_model_cache(),
   base_url = getOption("chapr.model_base_url",
     "https://github.com/codoom1/CHAP2R/releases/download/checkpoints-v1.0.0"),
-  overwrite = FALSE, quiet = FALSE)
+  overwrite = TRUE, quiet = FALSE)
 }
 \arguments{
 \item{placement}{Character vector containing \code{"hip"}, \code{"wrist"},
@@ -24,7 +24,9 @@ directory instead of downloaded; checksums must still match.}
 \item{base_url}{Exact versioned release asset directory URL. Defaults to the
 published CHAP2R checkpoints-v1.0.0 release. Override with this argument or the
 chapr.model_base_url option to use a mirror with matching checkpoint checksums.}
-\item{overwrite}{Replace existing cached files after checksum validation.}
+\item{overwrite}{Logical; defaults to \code{TRUE}, installing fresh copies
+even when checkpoints are cached. Set \code{FALSE} to verify and reuse cached
+files. Replacement files must pass checksum validation before installation.}
 \item{quiet}{Logical; suppress checkpoint download progress when \code{TRUE}.
 Defaults to \code{FALSE}. Errors and warnings are still reported.}
 }
@@ -40,15 +42,16 @@ create the directory or install models.
 additional \code{path} column containing absolute installed paths. It creates
 the cache as needed and installs files under \file{<cache_dir>/<version>/}.}
 \details{Checkpoint version 1.0.0 pins the existing hip checkpoint and corrected
-SOL wrist checkpoint. Cached files are verified before reuse. Package builds do
+SOL wrist checkpoint. Cached files are verified before reuse with \code{overwrite = FALSE}. Package builds do
 not contain weights. For offline use, download the checkpoint RDS files from
 the release in advance and pass their containing directory as \code{source_dir}.
 The default source is the published CHAP2R checkpoint release. The cache lives
 outside the package library, so reinstalling chapr does not require downloading
-unchanged weights again. A successful cached call has no download progress.
+unchanged weights during prediction. To verify and reuse weights explicitly,
+call \code{install_chap_models(overwrite = FALSE)}; this produces no download progress.
 
-A corrupted existing cache file causes an error; use \code{overwrite = TRUE}
-to replace it from a verified source. Replacement files are checksum-validated
+With \code{overwrite = FALSE}, a corrupted cache file causes an error. The
+default \code{overwrite = TRUE} replaces it from a verified source. Replacement files are checksum-validated
 before installation. A Python checkpoint, a renamed different model, or a
 modified RDS will not pass verification. No torch runtime is needed to install
 or inspect checkpoint files.}
@@ -61,9 +64,12 @@ chap_model_cache()
 
 \dontrun{
 # Download both published checkpoints into the persistent cache.
-# Existing files are checksum-verified and reused.
+# Existing files are replaced by default.
 installed <- install_chap_models()
 installed[, c("placement", "model", "path")]
+
+# Verify and reuse installed checkpoints without downloading them again.
+install_chap_models(overwrite = FALSE)
 
 # Install only the wrist model, using a separate cache if desired.
 wrist <- install_chap_models("wrist", cache_dir = tempfile("chapr-models-"))

@@ -54,6 +54,10 @@ stopifnot(identical(a, b), identical(dim(a$data), c(138L, 100L, 3L)))
 stopifnot(identical(which(a$sleeping == 1L), 43:48), identical(which(a$non_wear == 1L), 91:96))
 stopifnot(all(a$label[1:42] == 0L), all(a$label[43:138] == -1L))
 stopifnot(all(c$sleeping == 0L), all(c$non_wear == 0L), identical(a$data, c$data))
+# Rerunning preprocessing updates existing files by default when logs change.
+updated <- preprocess_chap(prepared, file.path(root, "alternate"), "UTC", quiet = TRUE)
+stopifnot(identical(updated$path, alternate$path), identical(readRDS(updated$path), c))
+expect_error(preprocess_chap(prepared, file.path(root, "alternate"), "UTC", overwrite = FALSE, quiet = TRUE))
 expect_error(preprocess_chap(prepared, tempfile(), "America/New_York"))
 bad_sleep <- data.frame(ID = "dummy_logs", StartSleep = "2020-01-01 00:08:00", EndSleep = "2020-01-01 00:07:00")
 expect_error(preprocess_chap(prepared, tempfile(), "UTC", sleep_logs = bad_sleep))
@@ -101,9 +105,9 @@ archive <- file.path(raw_dir, "62163.tar.bz2")
 old <- setwd(sensor_dir)
 utils::tar(archive, files = c(sensor_name, second_sensor, log_name), compression = "bzip2", tar = "internal")
 setwd(old)
-downloaded <- download_nhanes("62163", "2011-12", file.path(root, "raw"), quiet = TRUE)
+downloaded <- download_nhanes("62163", "2011-12", file.path(root, "raw"), quiet = TRUE, overwrite = FALSE)
 stopifnot(downloaded$status == "success", file.exists(downloaded$archive), dir.exists(downloaded$extracted_dir))
-again <- download_nhanes("62163", "2011-12", file.path(root, "raw"), quiet = TRUE)
+again <- download_nhanes("62163", "2011-12", file.path(root, "raw"), quiet = TRUE, overwrite = FALSE)
 stopifnot(identical(downloaded$sha256, again$sha256))
 np <- prepare_accelerometer(downloaded, tempfile(), timezone = "UTC")
 stopifnot(np$input_frequency == 80, nrow(readRDS(np$path)$data) == 1600L,
@@ -118,7 +122,7 @@ manifest_messages <- capture.output(
 )
 combined_messages <- capture.output(
   combined <- download_prepare_nhanes("62163", "2011-12", raw_dir = file.path(root, "raw"),
-    output_dir = tempfile(), timezone = "UTC", quiet = TRUE),
+    output_dir = tempfile(), timezone = "UTC", quiet = TRUE, overwrite = FALSE),
   type = "message"
 )
 stopifnot(length(manifest_messages) == 0L, length(combined_messages) == 0L,

@@ -101,12 +101,23 @@ gap_csv <- do.call(rbind,lapply(gapped$path,utils::read.csv))
 stopifnot(nrow(gap_csv)==84L,identical(gap_csv$segment,c(rep(0L,20L),rep(1L,64L))))
 failed <- tryCatch({predict_chap(input_dir,"wrist",file.path(root,"wrap_short"),device="cpu",padding="wrap",cache_dir=cache);FALSE},error=function(e) TRUE)
 stopifnot(failed)
+# Rerunning prediction replaces both CSV and provenance with the new settings.
+updated <- predict_chap(processed, "wrist", file.path(root, "predictions"),
+  device = "cpu", threshold = 0, cache_dir = cache, quiet = TRUE)
+stopifnot(all(utils::read.csv(updated$path)$prediction == "not-sitting"),
+          jsonlite::read_json(sub("[.]csv$", ".metadata.json", updated$path))$threshold == 0)
+protected <- tryCatch({
+  predict_chap(processed, "wrist", file.path(root, "predictions"), device = "cpu",
+    cache_dir = cache, overwrite = FALSE, quiet = TRUE)
+  FALSE
+}, error = function(e) TRUE)
+stopifnot(protected)
 # Refuse corrupted cached checkpoints before reading them.
 registry <- chap_model_info()
 corrupt <- file.path(cache,"1.0.0","CHAP_ALL_ADULTS.rds")
 writeLines("corrupt",corrupt)
-failed <- tryCatch({install_chap_models("hip",cache_dir=cache);FALSE},error=function(e) TRUE)
+failed <- tryCatch({install_chap_models("hip",cache_dir=cache,overwrite=FALSE);FALSE},error=function(e) TRUE)
 stopifnot(failed)
-install_chap_models("hip",source_dir="model-assets",cache_dir=cache,overwrite=TRUE)
+install_chap_models("hip",source_dir="model-assets",cache_dir=cache)
 cat("PASS: exact 0.5 threshold, cross-midnight sequence context, gap segmentation, zero/wrap padding, and checksum rejection.\n")
 cat("Integration outputs:",normalizePath(root),"\n")

@@ -99,6 +99,8 @@ Predictions are saved as daily CSV files. Each retained 10-second window has:
 | `probability` | Probability of not-sitting. |
 | `prediction` | `sitting` or `not-sitting`; the default threshold is 0.5. |
 
+Rerunning a step replaces its existing files. Set `overwrite = FALSE` to retain them.
+
 Sleep and non-wear windows identified by supplied logs are excluded. The models
 use seven-minute sequences; incomplete sequence tails are omitted by default.
 See `?predict_chap` for output and padding options.

@@ -28,7 +28,8 @@ runtime setup in noninteractive processes when set before torch is loaded.
 See \code{\link{chapr-troubleshooting}} for installation failures.
 
 Checkpoints can optionally be installed in advance with
-\code{chapr::install_chap_models()}. Cached files are verified and reused.
+\code{chapr::install_chap_models()}. Use \code{overwrite = FALSE} to verify
+and reuse cached checkpoints instead of reinstalling them.
 Preparation and preprocessing do not need runtime or model installation;
 torch's interactive setup can be disabled with \code{TORCH_INSTALL=0} before
 loading the package when only those stages are needed.

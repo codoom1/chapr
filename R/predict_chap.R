@@ -3,7 +3,7 @@
 predict_chap <- function(input, placement, output_dir = "data/predictions",
                           device = "auto", threshold = 0.5, padding = "drop",
                           include_probability = TRUE, include_segment = FALSE,
-                          include_reference = FALSE, overwrite = FALSE,
+                          include_reference = FALSE, overwrite = TRUE,
                           cache_dir = chap_model_cache(), timezone = NULL,
                           quiet = FALSE) {
   if (!is.logical(quiet) || length(quiet) != 1L || is.na(quiet))

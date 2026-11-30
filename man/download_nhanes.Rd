@@ -6,10 +6,10 @@
 with per-participant status and optional extraction.}
 \usage{
 download_nhanes(participant_id, cycle, dest_dir = "data/raw",
-  extract = TRUE, overwrite = FALSE, retries = 3L,
+  extract = TRUE, overwrite = TRUE, retries = 3L,
   timeout = 300, quiet = FALSE)
 download_prepare_nhanes(participant_id, cycle, raw_dir = "data/raw",
-  output_dir = "data/processed", timezone, overwrite = FALSE, quiet = FALSE)
+  output_dir = "data/processed", timezone, overwrite = TRUE, quiet = FALSE)
 }
 \arguments{
 \item{participant_id}{One or more numeric participant ID strings, such as
@@ -19,7 +19,10 @@ download_prepare_nhanes(participant_id, cycle, raw_dir = "data/raw",
 \item{extract}{Logical; extract downloaded archives when \code{TRUE}.
 Archives are retained. Use \code{TRUE} before passing a download manifest to
 \code{prepare_accelerometer()}.}
-\item{overwrite}{Replace previously generated files.}
+\item{overwrite}{Logical; defaults to \code{TRUE}, downloading a fresh archive
+and replacing managed extractions. Set \code{FALSE} to reuse valid cached
+archives and extractions. In \code{download_prepare_nhanes()}, this also controls
+replacement of prepared daily files.}
 \item{retries}{Number of retries after the first download attempt.}
 \item{timeout}{Download timeout in seconds.}
 \item{quiet}{Suppress download progress. For \code{download_prepare_nhanes()},
@@ -41,7 +44,7 @@ message for failures and \code{NA} on success.}
 \code{download_prepare_nhanes()} returns the prepared manifest described in
 \code{\link{prepare_accelerometer}} for successful participants. Both functions
 write files as a side effect.}
-\details{Complete archives are cached. Interrupted downloads use temporary files;
+\details{Complete archives are retained and reused when \code{overwrite = FALSE}. Interrupted downloads use temporary files;
 archives are validated before being cached. Extraction markers record checksums.
 Preparation uses the general prepare_accelerometer function with the NHANES
 adapter at 80 Hz. A failed participant produces a manifest row and warning;
@@ -58,7 +61,7 @@ in examples or checks.}
 root <- file.path(tempdir(), "chapr-nhanes")
 downloads <- download_nhanes(
   participant_id = "62163", cycle = "2011-12",
-  dest_dir = file.path(root, "raw")
+  dest_dir = file.path(root, "raw"), overwrite = FALSE
 )
 downloads[, c("subject_id", "status", "error")]
 
@@ -71,7 +74,7 @@ prepared <- prepare_accelerometer(
 combined <- download_prepare_nhanes(
   participant_id = "62163", cycle = "2011-12",
   raw_dir = file.path(root, "raw"),
-  output_dir = file.path(root, "combined"), timezone = "UTC"
+  output_dir = file.path(root, "combined"), timezone = "UTC", overwrite = FALSE
 )
 }
 }

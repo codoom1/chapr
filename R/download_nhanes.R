@@ -30,7 +30,7 @@ fetch_archive <- function(url, dest, timeout, retries, quiet) {
   stop("Download failed: ", last, call. = FALSE)
 }
 download_nhanes <- function(participant_id, cycle, dest_dir = "data/raw",
-                            extract = TRUE, overwrite = FALSE, retries = 3L,
+                            extract = TRUE, overwrite = TRUE, retries = 3L,
                             timeout = 300, quiet = FALSE) {
   base <- nhanes_url(cycle)
   ids <- unique(as.character(participant_id))
@@ -81,7 +81,7 @@ download_nhanes <- function(participant_id, cycle, dest_dir = "data/raw",
 }
 download_prepare_nhanes <- function(participant_id, cycle, raw_dir = "data/raw",
                                     output_dir = "data/processed", timezone,
-                                    overwrite = FALSE, quiet = FALSE) {
+                                    overwrite = TRUE, quiet = FALSE) {
   downloaded <- download_nhanes(participant_id, cycle, raw_dir, overwrite = overwrite, quiet = quiet)
   prepare_accelerometer(downloaded, output_dir = output_dir, timezone = timezone,
     format = "nhanes", input_frequency = 80, overwrite = overwrite, quiet = quiet)

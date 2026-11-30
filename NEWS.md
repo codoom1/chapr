@@ -1,5 +1,8 @@
 # chapr 0.1.0
 
+- All functions with an overwrite argument now default to TRUE. Downloads and
+  model installation fetch fresh copies; use overwrite = FALSE for cache reuse
+  or to preserve existing preparation, preprocessing, and prediction outputs.
 - prepare_accelerometer() replaces existing prepared daily files by default.
   Set overwrite = FALSE to preserve existing outputs.
 - Prediction reports checkpoint loading, participants, daily inputs, inference

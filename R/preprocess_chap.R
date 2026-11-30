@@ -1,7 +1,7 @@
 preprocess_chap <- function(input, output_dir = "data/preprocessed", timezone,
                             sleep_logs = NULL, non_wear_logs = NULL,
                             valid_days = NULL, reference_labels = NULL,
-                            overwrite = FALSE, quiet = FALSE) {
+                            overwrite = TRUE, quiet = FALSE) {
   if (!is.logical(quiet) || length(quiet) != 1L || is.na(quiet))
     stop("quiet must be TRUE or FALSE.", call. = FALSE)
   progress <- function(...) if (!quiet) message(...)
