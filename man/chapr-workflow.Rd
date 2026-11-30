@@ -37,7 +37,12 @@ loading the package when only those stages are needed.
 After setup, run \code{demo("chapr", package = "chapr", ask = FALSE)} from any
 working directory. This installed demonstration creates a 23-minute synthetic
 recording, applies example sleep/non-wear intervals, and writes 126 wrist
-predictions into a new temporary directory. It requires the torch runtime and
+predictions into a new temporary directory. In interactive R sessions it shows
+the input, prepared manifest, window/annotation counts, and predictions, pausing
+before each stage until Enter is pressed. The \code{ask = FALSE} argument skips
+R's initial demo prompt; the stage pauses remain. Noninteractive scripts run
+without pauses. The example objects remain available for inspection afterwards.
+It requires the torch runtime and
 downloads the wrist checkpoint if it is absent from the cache. All example data
 are constructed by the demo; no participant recordings or source files are needed.
 }

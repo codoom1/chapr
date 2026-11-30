@@ -1,5 +1,7 @@
 # chapr 0.1.0
 
+- The installed demo presents intermediate results and pauses before each stage
+  in interactive R sessions; noninteractive runs continue without input.
 - Public-user setup no longer assumes a source checkout or maintainer renv
   environment. An installed demo runs the annotated workflow from any directory.
 - Expanded package reference with getting-started, data-format, and

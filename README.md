@@ -34,7 +34,9 @@ demo("chapr", package = "chapr", ask = FALSE)
 ```
 
 The example prepares acceleration, applies sleep and non-wear intervals, and
-writes posture predictions. It prints the output location when finished.
+writes posture predictions. In an interactive R session, it displays results
+and pauses before each stage; press Enter to continue. It prints the output
+location when finished.
 
 ## Use your own data
 
